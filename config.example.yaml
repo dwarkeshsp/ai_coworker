@@ -1,0 +1,60 @@
+discovery:
+  queue_poll_interval_seconds: 0.5
+  full_resync_on_startup: true
+  max_parallel_thread_jobs: 4
+  enable_wake_signal: true
+  wake_signal_host: 127.0.0.1
+  wake_signal_port: 8765
+  # Shared Drive folder ID (from the folder URL). Leave empty to disable filtering.
+  monitored_folder_id: ""
+  # direct_only | descendants
+  folder_scope: direct_only
+
+webhook:
+  public_base_url: "https://YOUR-PUBLIC-HTTPS-HOST.example.com"
+  listen_host: 0.0.0.0
+  listen_port: 8080
+  path: /google/drive/events
+  channel_token: ""
+  channel_ttl_seconds: 86400
+  renewal_buffer_seconds: 3600
+  auto_renew: true
+
+style_guide_doc_id: ""
+style_guide_file_path: ""
+
+# Leave empty to use the Google account email from OAuth (recommended).
+# Override only if Docs @mentions use a different address than your login email.
+bot_email: ""
+# Leave empty to use the Google account "name" from OAuth userinfo (recommended).
+# Override if it must differ from your Google profile name for comment matching.
+bot_display_name: ""
+
+llm:
+  api_base: https://generativelanguage.googleapis.com/v1beta
+  model: gemini-3.1-pro-preview
+  thinking_level: medium
+  max_output_tokens: 3000
+  temperature: 0.2
+  # Web grounding uses Serper only (set SERPER_API_KEY in .env).
+  query_gen_max_output_tokens: 768
+  serper_results_per_query: 5
+  max_search_queries: 3
+  max_grounding_hits: 15
+  doc_search_summary_enabled: true
+  doc_search_summary_max_input_chars: 28000
+  doc_search_summary_max_output_tokens: 512
+  doc_search_summary_short_circuit_max_chars: 2500
+
+runtime:
+  state_db_path: .state/worker_state.sqlite3
+  max_reply_chars: 5000
+  include_only_active_threads: true
+  send_ack_reply: true
+  ack_reply_text: "Thinking...."
+  style_guide_mode: "disabled"
+  log_thread_diagnostics: true
+  llm_pipeline_trace: false
+  llm_pipeline_trace_max_text_chars: 4000
+  # Optional: write trace JSON files here when llm_pipeline_trace is true
+  llm_pipeline_trace_dir: ""

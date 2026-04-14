@@ -1,0 +1,2 @@
+"""Docs AI collaborator package."""
+

@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "docs-ai-collaborator"
+version = "0.1.0"
+description = "Google Docs comment-based AI collaborator MVP worker"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "google-api-python-client>=2.169.0",
+  "google-auth>=2.40.0",
+  "google-auth-oauthlib>=1.2.2",
+  "httpx>=0.28.1",
+  "PyYAML>=6.0.2",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3.5",
+  "ruff>=0.11.6",
+]
+
+[project.scripts]
+docs-ai-worker = "src.main:main"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["."]
