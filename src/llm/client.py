@@ -393,8 +393,10 @@ class LlmClient:
                     f"{self._config.api_base.rstrip('/')}/models/"
                     f"{self._config.model}:generateContent"
                 ),
-                params={"key": self._gemini_api_key},
-                headers={"Content-Type": "application/json"},
+                headers={
+                    "Content-Type": "application/json",
+                    "x-goog-api-key": self._gemini_api_key,
+                },
                 json=payload,
             )
             response.raise_for_status()

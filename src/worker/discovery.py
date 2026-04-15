@@ -10,6 +10,7 @@ from src.google.drive_folder_gate import file_passes_monitored_folder_gate
 from src.google.drive_comments import DriveCommentsClient
 from src.google.docs_client import DocsClient
 from src.llm.client import LlmClient
+from src.redaction import redact_with_config
 from src.storage.state import StateStore
 from src.worker.pipeline import (
     enqueue_thread_reply_jobs_for_document,
@@ -223,10 +224,14 @@ def run_changes_worker_loop(
                         state_store.complete_job(job_id)
                     except Exception as exc:
                         backoff = min(60, 2 * max(1, attempts))
-                        state_store.fail_job(job_id, str(exc), retry_delay_seconds=backoff)
+                        safe_error = redact_with_config(str(exc), config)
+                        state_store.fail_job(
+                            job_id, safe_error, retry_delay_seconds=backoff
+                        )
                         print(
                             "[warn] "
-                            f"thread reply failed job_id={job_id} attempts={attempts} error={exc}"
+                            f"thread reply failed job_id={job_id} attempts={attempts} "
+                            f"error={safe_error}"
                         )
 
                 # Priority path: always handle drive.sync jobs first.
@@ -242,14 +247,15 @@ def run_changes_worker_loop(
                         state_store.complete_job(sync_job.job_id)
                     except Exception as exc:
                         backoff = min(60, 2 * max(1, sync_job.attempts))
-                        state_store.set_kv("drive.last_sync_error", str(exc))
+                        safe_error = redact_with_config(str(exc), config)
+                        state_store.set_kv("drive.last_sync_error", safe_error)
                         state_store.fail_job(
-                            sync_job.job_id, str(exc), retry_delay_seconds=backoff
+                            sync_job.job_id, safe_error, retry_delay_seconds=backoff
                         )
                         print(
                             "[warn] "
                             f"changes worker failed job_id={sync_job.job_id} "
-                            f"attempts={sync_job.attempts} error={exc}"
+                            f"attempts={sync_job.attempts} error={safe_error}"
                         )
                     continue
 
